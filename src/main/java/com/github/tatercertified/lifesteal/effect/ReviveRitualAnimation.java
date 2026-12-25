@@ -97,7 +97,7 @@ public class ReviveRitualAnimation extends ParticleAnimation {
 
     private void heartRise(ServerLevel level) {
         double t = phaseAge / (double) RISE_TICKS;
-        t = Mth.clamp(t, 0, 1);
+        t = Math.clamp(t, 0, 1);
 
         Vec3 heartPos = altarCenter.add(0, 0.9 + t * MAX_HEIGHT, 0);
 
@@ -189,7 +189,7 @@ public class ReviveRitualAnimation extends ParticleAnimation {
         }
 
         double collapse = phaseAge / (double) SUPERNOVA_TICKS;
-        collapse = Mth.clamp(collapse, 0.0, 1.0);
+        collapse = Math.clamp(collapse, 0.0, 1.0);
 
         float scaleValue = (float) Math.pow(1.0 - collapse, 2.5);
         scaleValue = Math.max(scaleValue, 0.001f);
@@ -214,7 +214,7 @@ public class ReviveRitualAnimation extends ParticleAnimation {
                 ? SPHERE_RADIUS * (1.0 + collapse)
                 : SPHERE_RADIUS * (1.6 - collapse * 2.0);
 
-        int particleCount = Mth.clamp(
+        int particleCount = Math.clamp(
                 (int) (24 * (1.0 - collapse) * (1.0 - collapse)),
                 2,
                 24

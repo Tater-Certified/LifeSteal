@@ -73,7 +73,8 @@ public class WithdrawRitualAnimation extends ParticleAnimation {
     // Phase 0: Fingers arc toward player
     private void fingersReach(ServerLevel level) {
         double t = phaseAge / (double) REACH_TICKS;
-        t = Mth.clamp(t, 0, 1);
+
+        t = Math.clamp(t, 0, 1);
 
         grabPoint = reference.position().add(0, 1.2, 0);
 
@@ -141,7 +142,7 @@ public class WithdrawRitualAnimation extends ParticleAnimation {
     // Phase 2: Pull heart back into altar
     private void retract(ServerLevel level) {
         double t = phaseAge / (double) RETURN_TICKS;
-        t = Mth.clamp(t, 0, 1);
+        t = Math.clamp(t, 0, 1);
 
         Vec3 wrist = altarCenter.add(0, 1.6 * (1 - t), 0);
 

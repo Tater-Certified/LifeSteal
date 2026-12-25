@@ -6,11 +6,11 @@ import com.github.tatercertified.lifesteal.gamerules.LifeStealGamerules;
 import com.github.tatercertified.lifesteal.utils.LifeStealText;
 import com.github.tatercertified.lifesteal.utils.OfflinePlayerData;
 import com.github.tatercertified.lifesteal.utils.PlayerUtils;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.commands.CommandSourceStack;
@@ -30,7 +30,7 @@ public final class GiftCommand {
             dispatcher.register(literal("gift")
                     .requires(CommandSourceStack::isPlayer)
                     .then(argument("player", GameProfileArgument.gameProfile())
-                            .then(argument("hearts", IntegerArgumentType.integer(1)).executes(GiftCommand::gift))));
+                            .then(argument("hearts", IntegerArgument.integer(1)).executes(GiftCommand::gift))));
         });
     }
 
@@ -42,7 +42,7 @@ public final class GiftCommand {
 
         if (gameRules.get(LifeStealGamerules.GIFT_METHOD) == GiftMethod.COMMAND && source.isPlayer()) {
             final ServerPlayer player = source.getPlayer();
-            int amount = PlayerUtils.maxHeartsRemoved(player, IntegerArgumentType.getInteger(context, "hearts"));
+            int amount = PlayerUtils.maxHeartsRemoved(player, IntegerArgument.getInteger(context, "hearts"));
             if (amount > 0) {
                 // Check if the target is valid
                 final Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "player");

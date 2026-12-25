@@ -8,16 +8,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 public class ModBlocks {
     public static void registerBlocks() {
-        register("deepslate_heart_ore", Blocks.DEEPSLATE_REDSTONE_ORE, SoundType.DEEPSLATE);
-        register("heart_ore", Blocks.REDSTONE_ORE, SoundType.STONE);
+        register("deepslate_heart_ore", Blocks.DEEPSLATE_REDSTONE_ORE, BlockSoundSets.DEEPSLATE);
+        register("heart_ore", Blocks.REDSTONE_ORE, BlockSoundSets.STONE);
     }
 
-    public static void register(String modelId, Block modelBlock, SoundType soundGroup) {
+    public static void register(String modelId, Block modelBlock, ResourceKey<BlockSoundSet> soundGroup) {
         var id = Identifier.fromNamespaceAndPath(Lifesteal.MOD_ID, modelId);
         var block = Registry.register(BuiltInRegistries.BLOCK, id,
                 new SimplePolymerTexturedBlock(Block.Properties.ofFullCopy(Blocks.DIAMOND_ORE).requiresCorrectToolForDrops()

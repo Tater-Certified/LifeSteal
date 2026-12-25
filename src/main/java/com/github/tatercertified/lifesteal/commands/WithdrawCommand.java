@@ -4,10 +4,10 @@ import com.github.tatercertified.lifesteal.gamerules.LifeStealGamerules;
 import com.github.tatercertified.lifesteal.gamerules.WithdrawMethod;
 import com.github.tatercertified.lifesteal.utils.LifeStealText;
 import com.github.tatercertified.lifesteal.utils.PlayerUtils;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -18,10 +18,10 @@ public final class WithdrawCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((
                 dispatcher,
-                registryAccess,
-                dedicated) -> dispatcher.register(literal("withdraw")
+                _,
+                _) -> dispatcher.register(literal("withdraw")
                 .requires(CommandSourceStack::isPlayer)
-                .then(argument("hearts", IntegerArgumentType.integer(1))
+                .then(argument("hearts", IntegerArgument.integer(1))
                         .executes(WithdrawCommand::withdraw))));
     }
 
@@ -31,7 +31,7 @@ public final class WithdrawCommand {
 
         if (source.isPlayer() && gameRules.get(LifeStealGamerules.WITHDRAW_METHOD) == WithdrawMethod.COMMAND) {
             ServerPlayer player = source.getPlayer();
-            PlayerUtils.handleWithdraw(player, IntegerArgumentType.getInteger(context, "hearts"), true);
+            PlayerUtils.handleWithdraw(player, IntegerArgument.getInteger(context, "hearts"), true);
             return 1;
         } else {
             source.sendFailure(LifeStealText.WITHDRAW_COMMAND_DISABLED);

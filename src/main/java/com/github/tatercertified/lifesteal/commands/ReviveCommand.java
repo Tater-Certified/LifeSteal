@@ -7,11 +7,11 @@ import com.github.tatercertified.lifesteal.gamerules.ReviveMethod;
 import com.github.tatercertified.lifesteal.items.HeartItem;
 import com.github.tatercertified.lifesteal.utils.LifeStealText;
 import com.github.tatercertified.lifesteal.utils.PlayerUtils;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.server.MinecraftServer;
@@ -34,7 +34,7 @@ public class ReviveCommand {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) -> {
             dispatcher.register(literal("revive")
                     .requires(CommandSourceStack::isPlayer)
-                    .then(argument("player", StringArgumentType.string())
+                    .then(argument("player", StringArgument.string())
                             .suggests(ReviveCommand::suggestPlayers)
                             .executes(ReviveCommand::revive)));
         });
@@ -66,7 +66,7 @@ public class ReviveCommand {
                 return 0;
             }
 
-            String name = StringArgumentType.getString(context, "player");
+            String name = StringArgument.getString(context, "player");
             Optional<NameAndId> optionalGameProfile = server.services().nameToIdCache().get(name);
             if (optionalGameProfile.isPresent()) {
                 NameAndId profile = optionalGameProfile.get();

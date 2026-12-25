@@ -63,10 +63,10 @@ public class AltarRitualAnimation extends ParticleAnimation {
         level.playSound(null, altarPos, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 
-    // STEP 1: RING
+    // STEP 1: Ring
     private void ringPhase(ServerLevel level) {
         double progress = phaseAge / (double) RING_TICKS;
-        progress = Mth.clamp(progress, 0.0, 1.0);
+        progress = Math.clamp(progress, 0.0, 1.0);
 
         double maxAngle = progress * Mth.TWO_PI;
         int segments = 12;
@@ -96,7 +96,7 @@ public class AltarRitualAnimation extends ParticleAnimation {
         }
     }
 
-    // STEP 2: SPIRAL
+    // STEP 2: Spiral
     private void initSpiralParticles() {
         for (int i = 0; i < HEART_PARTICLE_COUNT; i++) {
             TrackedParticle p = new TrackedParticle();
@@ -133,7 +133,7 @@ public class AltarRitualAnimation extends ParticleAnimation {
         }
     }
 
-    // STEP 3: HEART
+    // STEP 3: Heart
     private void heartFormPhase(ServerLevel level) {
         int i = 0;
         for (TrackedParticle p : trackedParticles) {
