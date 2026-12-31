@@ -408,6 +408,9 @@ public final class PlayerUtils {
         PlayerUtils.setMaxHearts(player, world.getGameRules().get(LifeStealGamerules.MIN_PLAYER_HEARTS));
         // These players are not newly revived if a heart wasn't consumed to revive them
         ((PlayerReviveData)player).setNewlyRevived(!fromHeartItem);
+
+        // Remove player from dead players list
+        DeathData.removeFromDeathDataList(player.getUUID());
         return true;
     }
 
@@ -428,6 +431,7 @@ public final class PlayerUtils {
         playerData.setNewlyRevived(!fromHeartItem);
         playerData.save();
 
+        // Add reviver ID to DeathData (effectively removing them from the list)
         DeathData.setReviver(profile.id(), reviver.getUUID());
         return true;
     }
