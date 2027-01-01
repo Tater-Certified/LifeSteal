@@ -20,12 +20,14 @@ public final class WithdrawCommand {
                 dispatcher,
                 _,
                 _) -> dispatcher.register(literal("withdraw")
-                .requires(CommandSourceStack::isPlayer)
                 .then(argument("hearts", IntegerArgument.integer(1))
                         .executes(WithdrawCommand::withdraw))));
     }
 
     private static int withdraw(CommandContext<CommandSourceStack> context) {
+        if (!context.getSource().isPlayer()) {
+            return 0;
+        }
         final CommandSourceStack source = context.getSource();
         final GameRules gameRules = source.getLevel().getGameRules();
 

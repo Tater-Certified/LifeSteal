@@ -8,10 +8,10 @@ import com.github.tatercertified.lifesteal.items.HeartItem;
 import com.github.tatercertified.lifesteal.utils.LifeStealText;
 import com.github.tatercertified.lifesteal.utils.PlayerUtils;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.server.MinecraftServer;
@@ -24,38 +24,39 @@ import net.minecraft.core.Direction;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public class ReviveCommand {
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) -> {
+        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
             dispatcher.register(literal("revive")
-                    .requires(CommandSourceStack::isPlayer)
                     .then(argument("player", StringArgument.string())
-                            .suggests(ReviveCommand::suggestPlayers)
+                            .suggests(DEAD_PLAYER_SUGGESTIONS)
                             .executes(ReviveCommand::revive)));
         });
     }
 
-    private static CompletableFuture<Suggestions> suggestPlayers(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        MinecraftServer server = context.getSource().getServer();
+    private static final SuggestionProvider<CommandSourceStack> DEAD_PLAYER_SUGGESTIONS =
+            SuggestionProviders.serverOnly((server, context, builder) -> {
+                var autoRevival = context.getSource().server().getGameRules().get(LifeStealGamerules.AUTO_REVIVAL);
 
-        for (UUID playerId : Lifesteal.DEAD_PLAYERS.keySet()) {
-            Optional<NameAndId> optionalGameProfile = server.services().nameToIdCache().get(playerId);
-            optionalGameProfile.ifPresent(profile -> {
-                if (DeathData.isPlayerDead(profile.id(), context.getSource().getLevel().getGameRules().get(LifeStealGamerules.AUTO_REVIVAL))) {
-                    builder.suggest(profile.name());
+                for (UUID playerId : Lifesteal.DEAD_PLAYERS.keySet()) {
+                    server.services().nameToIdCache().get(playerId).ifPresent(profile -> {
+                        if (DeathData.isPlayerDead(profile.id(), autoRevival)) {
+                            builder.suggest(profile.name());
+                        }
+                    });
                 }
-            });
-        }
 
-        return builder.buildFuture();
-    }
+                return builder.buildFuture();
+            });
 
     private static int revive(CommandContext<CommandSourceStack> context) {
+        if (!context.getSource().isPlayer()) {
+            return 0;
+        }
         MinecraftServer server = context.getSource().getServer();
         CommandSourceStack source = context.getSource();
 

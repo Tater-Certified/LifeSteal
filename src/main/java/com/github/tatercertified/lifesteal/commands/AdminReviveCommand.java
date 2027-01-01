@@ -21,9 +21,8 @@ import static net.minecraft.commands.Commands.literal;
 
 public class AdminReviveCommand {
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) -> {
+        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
             dispatcher.register(literal("admin-revive")
-                    .requires(CommandSourceStack::isPlayer)
                     .requires(Commands.hasPermission(GameModeCommand.PERMISSION_CHECK))
                     .then(argument("player", GameProfileArgument.gameProfile())
                           .executes(AdminReviveCommand::reset)));
@@ -31,6 +30,10 @@ public class AdminReviveCommand {
     }
 
     public static int reset(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (!context.getSource().isPlayer()) {
+            return 0;
+        }
+
         final CommandSourceStack source = context.getSource();
         final Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "player");
         if (profiles.size() != 1) {

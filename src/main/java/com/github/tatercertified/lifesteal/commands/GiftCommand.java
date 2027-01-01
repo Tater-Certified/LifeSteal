@@ -26,15 +26,18 @@ import static net.minecraft.commands.Commands.literal;
 public final class GiftCommand {
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) -> {
+        CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
             dispatcher.register(literal("gift")
-                    .requires(CommandSourceStack::isPlayer)
                     .then(argument("player", GameProfileArgument.gameProfile())
                             .then(argument("hearts", IntegerArgument.integer(1)).executes(GiftCommand::gift))));
         });
     }
 
     private static int gift(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (!context.getSource().isPlayer()) {
+            return 0;
+        }
+
         final CommandSourceStack source = context.getSource();
         final MinecraftServer server = source.getServer();
         final GameRules gameRules = source.getLevel().getGameRules();
